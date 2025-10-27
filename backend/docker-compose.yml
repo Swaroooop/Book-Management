@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  yugabyte:
+    image: yugabytedb/yugabyte:2.20.0.0-b1
+    container_name: yugabyte
+    ports:
+      - "5433:5433"  # PostgreSQL port
+      - "7000:7000"  # Master UI
+      - "9000:9000"  # TServer UI
+    environment:
+      - YB_MASTER_MASTER_ADDRS=yugabyte
+    command: ["bin/yugabyted", "start", "--master_flags=--fs_data_dirs=/mnt/master", "--tserver_flags=--fs_data_dirs=/mnt/tserver", "--daemon=false"]
+    volumes:
+      - yugabyte_data:/mnt/master
+      - yugabyte_data:/mnt/tserver
+    healthcheck:
+      test: ["CMD", "bin/yugabyted", "status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+volumes:
+  yugabyte_data:
